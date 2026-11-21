@@ -11,6 +11,7 @@ import {
 	type ProviderInfo,
 	type Resolvers,
 	type TaggedProvider,
+	type TaggedProviderInjectedKeys,
 } from "./provider";
 import { InjectedKeys, ProviderKind } from "./const";
 
@@ -34,6 +35,63 @@ export interface DependencyContainerBuilder<
 	Invariants extends KeyTypeInvariants,
 	Providers extends ProviderRegistrations<Invariants>,
 > {
+	/**
+	 * Adds an {@link EagerSyncProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
+	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param provider The {@link TaggedProvider} to register to the associated key.
+	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
+	 * @param inliner An optional fn that resolves and passes arguments to the provider manually to improve performance.
+	 */
+	add<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Invariants[Key]>,
+			(keyof Providers)[]
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: TargetProvider,
+		scope: Scope,
+		inliner: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: EagerSyncProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: EagerSyncProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
 	/**
 	 * Adds an {@link EagerSyncProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
 	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
@@ -73,6 +131,63 @@ export interface DependencyContainerBuilder<
 	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
+	 * @param inliner An optional fn that passes arguments to the provider manually when performance is critical.
+	 */
+	addAwaited<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Promise<Invariants[Key]>>,
+			(keyof Providers)[]
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: TargetProvider,
+		scope: Scope,
+		inliner: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: EagerAwaitedProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: EagerAwaitedProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
+	/**
+	 * Adds an {@link EagerAwaitedProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
+	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param provider The {@link TaggedProvider} to register to the associated key.
+	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 */
 	addAwaited<
 		const Key extends KeysOfScope<
@@ -102,6 +217,68 @@ export interface DependencyContainerBuilder<
 		}
 	>;
 
+	/**
+	 * Adds a {@link LazySyncProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
+	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param provider The {@link TaggedProvider} to register to the associated key.
+	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
+	 * @param inliner An optional fn that passes arguments to the provider manually when performance is critical.
+	 */
+	addLazy<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<
+				Invariants[Key] extends Promise<infer Service>
+					? Service
+					: never,
+				(keyof Providers)[]
+			>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: () => Promise<TargetProvider>,
+		scope: Scope,
+		inliner: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: LazySyncProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: LazySyncProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
 	/**
 	 * Adds a {@link LazySyncProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
 	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
@@ -141,6 +318,63 @@ export interface DependencyContainerBuilder<
 		}
 	>;
 
+	/**
+	 * Adds a {@link LazyAwaitedProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
+	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param provider The {@link TaggedProvider} to register to the associated key.
+	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
+	 * @param inliner An optional fn that passes arguments to the provider manually when performance is critical.
+	 */
+	addLazyAwaited<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Invariants[Key] | Promise<Invariants[Key]>>,
+			(keyof Providers)[]
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: () => Promise<TargetProvider>,
+		scope: Scope,
+		inliner: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: LazyAwaitedProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: LazyAwaitedProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
 	/**
 	 * Adds a {@link LazyAwaitedProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
 	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
@@ -232,6 +466,7 @@ export class DependencyContainerImpl<
 {
 	readonly #impl: Providers = {} as Providers;
 	readonly #resolvers: Partial<Resolvers<Invariants, Providers>> = {};
+	readonly #inliners: any = {};
 
 	constructor(
 		impl: Providers,
@@ -304,7 +539,10 @@ export class DependencyContainerImpl<
 		const awaitedLen = awaitedIndices.length;
 
 		let construct: () => unknown;
-		if (len === 0) {
+		const inliner = this.#inliners[key];
+		if (inliner) {
+			construct = () => inliner(deps);
+		} else if (len === 0) {
 			construct =
 				kind === "constructor"
 					? () => new provider()
@@ -312,16 +550,8 @@ export class DependencyContainerImpl<
 		} else if (awaitedIndices.length === 0) {
 			construct =
 				kind === "constructor"
-					? () => {
-							const args = new Array(len);
-							for (let i = 0; i < len; i++) args[i] = deps[i]();
-							return new provider(...args);
-						}
-					: () => {
-							const args = new Array(len);
-							for (let i = 0; i < len; i++) args[i] = deps[i]();
-							return provider(...args);
-						};
+					? () => new provider(...deps.map((d) => d()))
+					: () => provider(...deps.map((d) => d()));
 		} else {
 			construct =
 				kind === "constructor"
@@ -420,7 +650,108 @@ export class DependencyContainerImpl<
 				Scope
 			>;
 		}
+	>;
+	add<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Invariants[Key]>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: TargetProvider,
+		scope: Scope,
+		inliner: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: EagerSyncProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: EagerSyncProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
+	add<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Invariants[Key]>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: TargetProvider,
+		scope: Scope,
+		inliner?: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: EagerSyncProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: EagerSyncProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
 	> {
+		if (inliner) this.#inliners[key] = inliner;
 		this.#impl[key] = {
 			provider,
 			importProvider: undefined,
@@ -450,6 +781,106 @@ export class DependencyContainerImpl<
 		key: Key,
 		provider: TargetProvider,
 		scope: Scope,
+		inliner: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: EagerAwaitedProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: EagerAwaitedProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
+	addAwaited<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Promise<Invariants[Key]>>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: TargetProvider,
+		scope: Scope,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: EagerAwaitedProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
+	addAwaited<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Promise<Invariants[Key]>>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: TargetProvider,
+		scope: Scope,
+		inliner?: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: EagerAwaitedProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
 	): DependencyContainerBuilder<
 		Invariants,
 		Providers & {
@@ -461,6 +892,7 @@ export class DependencyContainerImpl<
 			>;
 		}
 	> {
+		if (inliner) this.#inliners[key] = inliner;
 		this.#impl[key] = {
 			provider,
 			importProvider: undefined,
@@ -495,6 +927,116 @@ export class DependencyContainerImpl<
 		key: Key,
 		provider: () => Promise<TargetProvider>,
 		scope: Scope,
+		inliner: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: LazySyncProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: LazySyncProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
+	addLazy<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<
+				Invariants[Key] extends Promise<infer Service>
+					? Service
+					: never,
+				readonly any[]
+			>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: () => Promise<TargetProvider>,
+		scope: Scope,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: LazySyncProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
+	addLazy<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<
+				Invariants[Key] extends Promise<infer Service>
+					? Service
+					: never,
+				readonly any[]
+			>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: () => Promise<TargetProvider>,
+		scope: Scope,
+		inliner?: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: LazySyncProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
 	): DependencyContainerBuilder<
 		Invariants,
 		Providers & {
@@ -506,6 +1048,7 @@ export class DependencyContainerImpl<
 			>;
 		}
 	> {
+		if (inliner) this.#inliners[key] = inliner;
 		this.#impl[key] = {
 			provider: undefined,
 			importProvider: provider,
@@ -535,6 +1078,106 @@ export class DependencyContainerImpl<
 		key: Key,
 		provider: () => Promise<TargetProvider>,
 		scope: Scope,
+		inliner: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: LazyAwaitedProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: LazyAwaitedProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
+	addLazyAwaited<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Invariants[Key] | Promise<Invariants[Key]>>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: () => Promise<TargetProvider>,
+		scope: Scope,
+	): DependencyContainerBuilder<
+		Invariants,
+		Providers & {
+			[K in Key]: LazyAwaitedProviderInfo<
+				Invariants,
+				Key,
+				TargetProvider,
+				Scope
+			>;
+		}
+	>;
+	addLazyAwaited<
+		const Key extends KeysOfScope<
+			Invariants,
+			Providers,
+			"scoped" | "transient"
+		>,
+		const TargetProvider extends TaggedProvider<
+			Invariants,
+			Provider<Invariants[Key] | Promise<Invariants[Key]>>,
+			any
+		>,
+		const Scope extends DependencyScopeKey,
+	>(
+		key: Key,
+		provider: () => Promise<TargetProvider>,
+		scope: Scope,
+		inliner?: (args: {
+			[K in Exclude<
+				keyof TaggedProviderInjectedKeys<TargetProvider>,
+				keyof any[]
+			>]: TaggedProviderInjectedKeys<TargetProvider>[K] extends keyof Invariants
+				? () => DependencyResolverReturn<
+						Invariants,
+						Providers,
+						TaggedProviderInjectedKeys<TargetProvider>[K]
+					>
+				: never;
+		}) => DependencyResolverReturn<
+			Invariants,
+			Providers & {
+				[K in Key]: LazyAwaitedProviderInfo<
+					Invariants,
+					Key,
+					TargetProvider,
+					Scope
+				>;
+			},
+			Key
+		>,
 	): DependencyContainerBuilder<
 		Invariants,
 		Providers & {
@@ -546,6 +1189,7 @@ export class DependencyContainerImpl<
 			>;
 		}
 	> {
+		if (inliner) this.#inliners[key] = inliner;
 		this.#impl[key] = {
 			provider: undefined,
 			importProvider: provider,

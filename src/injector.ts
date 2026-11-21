@@ -59,7 +59,7 @@ export const injector = <const Invariants extends KeyTypeInvariants>() => ({
 	): TaggedConstructor<Invariants, TargetConstructor, InjectedKeys> =>
 		tag<Invariants, TargetConstructor, InjectedKeys>(
 			provider,
-			(args[0] ?? []) as InjectedKeys,
+			(args[0] ?? []) as any,
 			"constructor",
 		),
 	/**
@@ -83,7 +83,7 @@ export const injector = <const Invariants extends KeyTypeInvariants>() => ({
 	): TaggedFactory<Invariants, TargetFactory, InjectedKeys> =>
 		tag<Invariants, TargetFactory, InjectedKeys>(
 			provider,
-			(args[0] ?? []) as InjectedKeys,
+			(args[0] ?? []) as any,
 			"factory",
 		),
 	/**

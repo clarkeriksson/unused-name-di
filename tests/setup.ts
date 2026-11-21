@@ -15,14 +15,22 @@ export const GlobalConfig = inject.instance(GlobalConfigImpl);
 
 export interface NameService {
 	chat: ChatService;
+	config: GlobalConfig;
+	pxWidth: number;
 }
 
-async function NameServiceImplFactory(chat: ChatService): Promise<NameService> {
-	return { chat };
+async function NameServiceImplFactory(
+	chat: ChatService,
+	config: GlobalConfig,
+	pxWidth: number,
+): Promise<NameService> {
+	return { chat, config, pxWidth };
 }
 
 export const NameServiceFactory = inject.factory(NameServiceImplFactory, [
 	"ChatService",
+	"GlobalConfig",
+	"PixelWidth",
 ]);
 
 export interface DateService {
@@ -35,7 +43,7 @@ class DateServiceImpl implements DateService {
 	}
 }
 
-export const DateService = inject.ctor(DateServiceImpl);
+export const DateService = inject.ctor(DateServiceImpl, []);
 
 export interface ChatService {
 	readonly date: DateService;
@@ -54,7 +62,7 @@ class ChatServiceImpl implements ChatService {
 	}
 }
 
-export const PixelWidth = inject.factory(() => 16 as number);
+export const PixelWidth = inject.factory(() => 16 as number, []);
 
 export const ChatService = inject.ctor(ChatServiceImpl, [
 	"DateService",

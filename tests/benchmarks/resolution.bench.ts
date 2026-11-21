@@ -20,17 +20,30 @@ const di = DI.root<AppInvariants>().child((builder) => {
 		.add("AppId", inject.instance("AnApp"), "singleton")
 		.add("PixelWidth", inject.instance(16), "singleton")
 		.add("DateService", DateService, "transient")
-		.add(
-			"GlobalConfig",
-			inject.factory(() => GlobalConfig),
-			"singleton",
-		)
+		.add("GlobalConfig", GlobalConfig, "singleton")
 		.add("VideoService", VideoService, "singleton")
 		.add("ImageService", ImageService, "scoped")
 		.add("FileService0", FileService0, "transient")
 		.add("FileService1", FileService1, "singleton")
-		.add("ChatService", ChatService, "transient")
-		.addAwaited("NameService", NameServiceFactory, "singleton");
+		.add("ChatService", ChatService, "transient", function (resolvers) {
+			return new ChatService(
+				resolvers[0](),
+				resolvers[1](),
+				resolvers[2](),
+			);
+		})
+		.addAwaited(
+			"NameService",
+			NameServiceFactory,
+			"transient",
+			function (resolvers) {
+				return NameServiceFactory(
+					resolvers[0](),
+					resolvers[1](),
+					resolvers[2](),
+				);
+			},
+		);
 });
 
 describe("benchmarking service resolution", () => {
@@ -50,6 +63,10 @@ describe("benchmarking service resolution", () => {
 		},
 		{ warmupTime: 1000 },
 	);
+	bench("async transient", async () => {
+		const resolved = await di.resolve("NameService");
+		sum += resolved.pxWidth;
+	});
 	sum = 0;
 	bench("scoped", () => {
 		const resolved = di.resolve("ImageService");

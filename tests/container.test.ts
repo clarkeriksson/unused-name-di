@@ -7,6 +7,7 @@ import {
 	DateService,
 	FileService0,
 	FileService1,
+	GlobalConfig,
 	ImageService,
 	ImageServiceNew,
 	NameServiceFactory,
@@ -23,6 +24,7 @@ const di = DI.root<AppInvariants>().child((builder) => {
 		.add("ImageService", ImageService, "scoped")
 		.addLazyAwaited("FileService1", async () => FileService1, "singleton")
 		.add("ChatService", ChatService, "scoped")
+		.add("GlobalConfig", GlobalConfig, "singleton")
 		.addAwaited("NameService", NameServiceFactory, "transient")
 		.add("NameServicePromise", NameServiceFactory, "transient")
 		.add("FileService0", FileService0, "transient");
@@ -232,7 +234,8 @@ describe("Service Factory Registration", async () => {
 test("child initializes properly", () => {
 	const inject = DI.injector<AppInvariants>();
 
-	const sym = inject.instance(Symbol());
+	const newSym = Symbol();
+	const sym = inject.instance(newSym);
 
 	const newScope = di.child((builder) =>
 		builder.add("TestPrimitive", sym, "singleton"),
@@ -240,7 +243,7 @@ test("child initializes properly", () => {
 
 	const resolvedSym = newScope.resolve("TestPrimitive");
 	expect(resolvedSym).toBeDefined();
-	expect(resolvedSym).toBe(sym);
+	expect(resolvedSym).toBe(newSym);
 });
 
 test("non-singleton services can be overriden", async () => {
