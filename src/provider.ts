@@ -141,12 +141,6 @@ export type TaggedProvider<
 		>;
 
 /**
- * Extracts the injected service key tuple type from a {@link ProviderTag}.
- */
-export type TaggedProviderInjectedKeys<T> =
-	T extends ProviderTag<any, any, infer A, any> ? A : never;
-
-/**
  * Represents the registration info for an eagerly imported, synchronous return {@link TaggedProvider} being assigned
  * to be a container service.
  */

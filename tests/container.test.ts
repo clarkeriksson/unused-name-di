@@ -256,6 +256,42 @@ test("non-singleton services can be overriden", async () => {
 	expect(image).toBeInstanceOf(ImageServiceNew);
 });
 
+test("singleton services cannot be overriden", async () => {
+	type SingletonServiceType = {
+		type: "__SINGLETON__";
+		num: number;
+		str: string;
+	};
+	type SingletonTestInvariants = {
+		SingletonKey: SingletonServiceType;
+	};
+
+	const inject = DI.injector<SingletonTestInvariants>();
+	class SingletonServiceImpl implements SingletonServiceType {
+		type: "__SINGLETON__" = "__SINGLETON__";
+		num: number = 0;
+		str: string = "string";
+	}
+
+	class OtherSingletonServiceImpl implements SingletonServiceType {
+		type: "__SINGLETON__" = "__SINGLETON__";
+		num: number = 1;
+		str: string = "otherString";
+	}
+
+	const S0 = inject.ctor(SingletonServiceImpl);
+	const S1 = inject.ctor(OtherSingletonServiceImpl);
+
+	const root = DI.root<SingletonTestInvariants>();
+	const first = root.child((builder) =>
+		builder.add("SingletonKey", S0, "singleton"),
+	);
+	expect(() =>
+		//@ts-expect-error
+		first.child((builder) => builder.add("SingletonKey", S1, "singleton")),
+	).toThrow();
+});
+
 // test("constructor arg inlining and fallback work for all arg counts", () => {
 // 	const createThrowerOnMiscount = (count: number) => {
 // 		return context.inject((...args: Symbol[]) => {

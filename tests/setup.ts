@@ -184,3 +184,5 @@ export async function VideoServicePromiseFactory(
 export const VideoServicePromise = inject.factory(VideoServicePromiseFactory, [
 	"DateService",
 ]);
+
+mock;
