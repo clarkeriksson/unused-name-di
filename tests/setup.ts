@@ -43,7 +43,7 @@ class DateServiceImpl implements DateService {
 	}
 }
 
-export const DateService = inject.ctor(DateServiceImpl, []);
+export const DateService = inject.ctor(DateServiceImpl);
 
 export interface ChatService {
 	readonly date: DateService;
@@ -184,5 +184,3 @@ export async function VideoServicePromiseFactory(
 export const VideoServicePromise = inject.factory(VideoServicePromiseFactory, [
 	"DateService",
 ]);
-
-mock;

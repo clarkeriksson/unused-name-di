@@ -456,8 +456,8 @@ export class DependencyContainerImpl<
 		DependencyContainerBuilder<Invariants, Providers>
 {
 	readonly #impl: Providers = {} as Providers;
-	readonly #resolvers: Partial<Resolvers<Invariants, Providers>> = {};
-	readonly #inliners: any = {};
+	readonly #resolvers: Partial<Resolvers<Invariants, Providers>>;
+	readonly #inliners: any;
 
 	constructor(
 		impl: Providers,
@@ -468,9 +468,11 @@ export class DependencyContainerImpl<
 				K
 			>;
 		},
+		inliners?: any,
 	) {
 		this.#impl = impl;
-		this.#resolvers = resolvers ?? this.#resolvers;
+		this.#resolvers = resolvers ?? {};
+		this.#inliners = inliners ?? {};
 	}
 
 	resolve<const Key extends keyof Providers>(
@@ -493,6 +495,7 @@ export class DependencyContainerImpl<
 		const builder = new DependencyContainerImpl(
 			{ ...this.#impl },
 			inherited,
+			{ ...this.#inliners },
 		);
 		return configure(
 			builder as DependencyContainerBuilder<Invariants, Providers>,
@@ -593,7 +596,7 @@ export class DependencyContainerImpl<
 		let resolver: () => unknown;
 
 		if (!impl.lazy) {
-			resolver = this.#createResolver(key); // recurses into #resolver for deps
+			resolver = this.#createResolver(key);
 		} else {
 			let real: (() => unknown) | undefined;
 			const ready = () => (real ??= this.#createResolver(key));
@@ -607,7 +610,7 @@ export class DependencyContainerImpl<
 								impl.kind = p[ProviderKind];
 							},
 							(e: unknown) => {
-								impl.loading = undefined; // don't cache a rejection
+								impl.loading = undefined;
 								throw e;
 							},
 						)).then(() => ready()());
@@ -663,6 +666,7 @@ export class DependencyContainerImpl<
 	> {
 		if (this.#impl[key]?.scope === "singleton")
 			throw Error("cannot override singleton");
+		if (this.#inliners[key]) delete this.#inliners[key];
 		if (inliner) this.#inliners[key] = inliner;
 		this.#impl[key] = {
 			provider,
@@ -724,6 +728,7 @@ export class DependencyContainerImpl<
 	> {
 		if (this.#impl[key]?.scope === "singleton")
 			throw Error("cannot override singleton");
+		if (this.#inliners[key]) delete this.#inliners[key];
 		if (inliner) this.#inliners[key] = inliner;
 		this.#impl[key] = {
 			provider,
@@ -790,6 +795,7 @@ export class DependencyContainerImpl<
 	> {
 		if (this.#impl[key]?.scope === "singleton")
 			throw Error("cannot override singleton");
+		if (this.#inliners[key]) delete this.#inliners[key];
 		if (inliner) this.#inliners[key] = inliner;
 		this.#impl[key] = {
 			provider: undefined,
@@ -851,6 +857,7 @@ export class DependencyContainerImpl<
 	> {
 		if (this.#impl[key]?.scope === "singleton")
 			throw Error("cannot override singleton");
+		if (this.#inliners[key]) delete this.#inliners[key];
 		if (inliner) this.#inliners[key] = inliner;
 		this.#impl[key] = {
 			provider: undefined,
