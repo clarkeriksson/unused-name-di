@@ -21,9 +21,9 @@ const di = DI.root<AppInvariants>().child((builder) => {
 		.add("DateService", DateService, "transient")
 		.add("PixelWidth", PixelWidth, "singleton")
 		.addAwaited("VideoService", VideoServicePromise, "transient")
-		.add("ImageService", ImageService, "scoped")
+		.add("ImageService", ImageService, "container")
 		.addLazyAwaited("FileService1", async () => FileService1, "singleton")
-		.add("ChatService", ChatService, "scoped")
+		.add("ChatService", ChatService, "container")
 		.add("GlobalConfig", GlobalConfig, "singleton")
 		.addAwaited("NameService", NameServiceFactory, "transient")
 		.add("NameServicePromise", NameServiceFactory, "transient")
@@ -97,7 +97,7 @@ describe("Scoped Service Resolution", () => {
 	const SERVICE = inject.ctor(SERVICEIMPL);
 
 	const root = DI.root<TestInvariants>().child((builder) =>
-		builder.add("SERVICE", SERVICE, "scoped"),
+		builder.add("SERVICE", SERVICE, "container"),
 	);
 	const child = root.scope();
 
@@ -170,7 +170,7 @@ describe("Service Constructor Registration", () => {
 	const container = DI.root<TestInvariants>().child((builder) =>
 		builder
 			.add("TRANSIENTSERVICE", SERVICE, "transient")
-			.add("SCOPEDSERVICE", SERVICE, "scoped")
+			.add("SCOPEDSERVICE", SERVICE, "container")
 			.add("SINGLETONSERVICE", SERVICE, "singleton"),
 	);
 
@@ -214,7 +214,7 @@ describe("Service Factory Registration", async () => {
 
 	const container = DI.root<TestInvariants>().child((builder) => {
 		return builder
-			.addLazyAwaited("SCOPEDSERVICE", async () => SERVICE, "scoped")
+			.addLazyAwaited("SCOPEDSERVICE", async () => SERVICE, "container")
 			.addAwaited("TRANSIENTSERVICE", ASYNCSERVICE, "transient")
 			.add("SINGLETONSERVICE", SERVICE, "singleton");
 	});
@@ -248,7 +248,7 @@ test("child initializes properly", () => {
 
 test("non-singleton services can be overriden", async () => {
 	const child = di.child((builder) =>
-		builder.add("ImageService", ImageServiceNew, "scoped"),
+		builder.add("ImageService", ImageServiceNew, "container"),
 	);
 
 	const image = await child.resolve("ImageService");

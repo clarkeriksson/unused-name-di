@@ -1,7 +1,7 @@
 /**
  * Possible values for the scope of a registered dependency.
  */
-export type DependencyScopeKey = "transient" | "scoped" | "singleton";
+export type DependencyScopeKey = "transient" | "container" | "singleton";
 
 /**
  * Possible values for the kind of service provider.

@@ -48,7 +48,7 @@ export interface DependencyContainerBuilder<
 > {
 	/**
 	 * Adds an {@link EagerSyncProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
-	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param key The key of an unregistered singleton dependency, or any container/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 * @param inliner An optional fn that resolves and passes arguments to the provider manually to improve performance.
@@ -57,7 +57,7 @@ export interface DependencyContainerBuilder<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -100,7 +100,7 @@ export interface DependencyContainerBuilder<
 	>;
 	/**
 	 * Adds an {@link EagerSyncProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
-	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param key The key of an unregistered singleton dependency, or any container/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 */
@@ -108,7 +108,7 @@ export interface DependencyContainerBuilder<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -134,7 +134,7 @@ export interface DependencyContainerBuilder<
 
 	/**
 	 * Adds an {@link EagerAwaitedProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
-	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param key The key of an unregistered singleton dependency, or any container/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 * @param inliner An optional fn that passes arguments to the provider manually when performance is critical.
@@ -143,7 +143,7 @@ export interface DependencyContainerBuilder<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -186,7 +186,7 @@ export interface DependencyContainerBuilder<
 	>;
 	/**
 	 * Adds an {@link EagerAwaitedProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
-	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param key The key of an unregistered singleton dependency, or any container/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 */
@@ -194,7 +194,7 @@ export interface DependencyContainerBuilder<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -220,7 +220,7 @@ export interface DependencyContainerBuilder<
 
 	/**
 	 * Adds a {@link LazySyncProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
-	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param key The key of an unregistered singleton dependency, or any container/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 * @param inliner An optional fn that passes arguments to the provider manually when performance is critical.
@@ -229,7 +229,7 @@ export interface DependencyContainerBuilder<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -277,7 +277,7 @@ export interface DependencyContainerBuilder<
 	>;
 	/**
 	 * Adds a {@link LazySyncProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
-	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param key The key of an unregistered singleton dependency, or any container/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 */
@@ -285,7 +285,7 @@ export interface DependencyContainerBuilder<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -316,7 +316,7 @@ export interface DependencyContainerBuilder<
 
 	/**
 	 * Adds a {@link LazyAwaitedProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
-	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param key The key of an unregistered singleton dependency, or any container/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 * @param inliner An optional fn that passes arguments to the provider manually when performance is critical.
@@ -325,7 +325,7 @@ export interface DependencyContainerBuilder<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -368,7 +368,7 @@ export interface DependencyContainerBuilder<
 	>;
 	/**
 	 * Adds a {@link LazyAwaitedProviderInfo} entry to the final {@link DependencyContainer} {@link Providers}.
-	 * @param key The key of an unregistered singleton dependency, or any scoped/transient dependency.
+	 * @param key The key of an unregistered singleton dependency, or any container/transient dependency.
 	 * @param provider The {@link TaggedProvider} to register to the associated key.
 	 * @param scope The {@link DependencyScopeKey} to assign the registration to.
 	 */
@@ -376,7 +376,7 @@ export interface DependencyContainerBuilder<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -622,7 +622,7 @@ export class DependencyContainerImpl<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const ArgKeys extends readonly (keyof Providers)[],
 		const TargetProvider extends TaggedProvider<
@@ -685,7 +685,7 @@ export class DependencyContainerImpl<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -747,7 +747,7 @@ export class DependencyContainerImpl<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
@@ -814,7 +814,7 @@ export class DependencyContainerImpl<
 		const Key extends KeysOfScope<
 			Invariants,
 			Providers,
-			"scoped" | "transient"
+			"container" | "transient"
 		>,
 		const TargetProvider extends TaggedProvider<
 			Invariants,
